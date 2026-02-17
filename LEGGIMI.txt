@@ -1,0 +1,9 @@
+Per avviare il programma, fai doppio click su "AVVIA_CATALOGO.bat" o usa l'icona "Catalogo Documenti" sul desktop.
+
+NUOVE FUNZIONALITÀ:
+- Creazione Cartelle Fisiche: Quando crei una nuova "Cartella" nel programma, puoi scegliere di creare automaticamente una cartella reale sul disco nella sezione "Archivio".
+- Archiviazione Documenti: Quando aggiungi un documento a una cartella che ha una controparte fisica, puoi spuntare l'opzione "Copia file nella cartella di archivio" per salvare una copia del file direttamente nella cartella organizzata.
+
+I file del programma si trovano nella cartella "Programma".
+I documenti archiviati fisicamente si troveranno nella cartella "Archivio".
+I vecchi file sono stati spostati nella cartella "_Vecchi_File".

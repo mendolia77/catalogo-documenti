@@ -1,0 +1,124 @@
+═══════════════════════════════════════════════════════════════════════
+                        NOTE TECNICHE
+            Programma di Catalogazione Documenti
+═══════════════════════════════════════════════════════════════════════
+
+REQUISITI SISTEMA
+-----------------
+✓ Python 3.x (incluso di default in Windows 10+, macOS, Linux)
+✓ Libreria tkinter (interfaccia grafica)
+  - Pre-installata su Windows e macOS
+  - Su Linux, potrebbe richiedere: sudo apt-get install python3-tk
+✓ Libreria sqlite3 (database) - inclusa in Python
+✓ Sistema operativo con interfaccia grafica (GUI)
+
+ARCHITETTURA
+------------
+Il programma utilizza:
+- Tkinter per l'interfaccia grafica
+- SQLite per il database locale
+- Pattern MVC (Model-View-Controller) semplificato
+
+STRUTTURA DATABASE
+------------------
+Il file "catalogo_documenti.db" contiene due tabelle:
+
+1. CATEGORIE
+   - id (chiave primaria)
+   - nome (univoco)
+   - descrizione
+   - data_creazione
+
+2. DOCUMENTI
+   - id (chiave primaria)
+   - titolo
+   - descrizione
+   - percorso_file
+   - categoria_id (foreign key)
+   - data_aggiunta
+
+FUNZIONALITÀ IMPLEMENTATE
+--------------------------
+✓ CRUD completo per categorie (Modifica GUI: Dialog ridimensionato e supporto tasto Invio)
+✓ CRUD completo per documenti
+✓ Ricerca avanzata con filtri multipli
+✓ Apertura file con applicazione predefinita
+✓ Interfaccia multi-tab organizzata
+✓ Validazione input
+✓ Messaggi di conferma per operazioni critiche
+✓ Gestione errori
+
+SICUREZZA
+---------
+✓ Prepared statements per prevenire SQL injection
+✓ Validazione percorsi file
+✓ Conferma prima di eliminazioni
+✓ Database locale (nessun accesso esterno)
+
+COMPATIBILITÀ
+-------------
+✓ Windows 7+
+✓ macOS 10.12+
+✓ Linux (con python3-tk installato)
+
+PERSONALIZZAZIONI POSSIBILI
+----------------------------
+È possibile modificare facilmente:
+- Colori e stile dell'interfaccia (linee 20-30)
+- Dimensione finestra (linea 23)
+- Colonne visualizzate (linee 100+)
+- Criteri di ricerca (linee 800+)
+
+BACKUP E RIPRISTINO
+-------------------
+Backup:  Copia il file catalogo_documenti.db
+Ripristino:  Sostituisci il file .db con quello salvato
+
+LIMITAZIONI CONOSCIUTE
+----------------------
+- Il programma non copia i file, memorizza solo i percorsi
+- Se un file viene spostato, il collegamento si perde
+- Nessun controllo versione dei documenti
+- Nessuna sincronizzazione cloud
+
+POSSIBILI ESTENSIONI FUTURE
+----------------------------
+- Importazione/esportazione CSV
+- Tag multipli per documento
+- Anteprima documenti
+- Statistiche utilizzo
+- Backup automatico
+- Crittografia database
+- Interfaccia web
+- Supporto per allegati multipli
+- Sistema di notifiche/promemoria
+- Integrazione cloud (Google Drive, Dropbox)
+
+PERFORMANCE
+-----------
+Il programma è ottimizzato per gestire:
+- Migliaia di documenti
+- Centinaia di categorie
+- Ricerche istantanee
+
+DATABASE TESTATO
+----------------
+✓ Creazione tabelle
+✓ Inserimento dati
+✓ Ricerca con filtri
+✓ Relazioni foreign key
+✓ Transazioni
+✓ Integrità referenziale
+
+CODICE
+------
+- 800+ righe di codice Python
+- Commenti in italiano
+- Struttura modulare
+- PEP 8 compliant
+
+LICENZA
+-------
+Programma fornito "as-is" per uso personale e commerciale.
+
+═══════════════════════════════════════════════════════════════════════

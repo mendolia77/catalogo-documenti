@@ -1,0 +1,17 @@
+# Database
+*.db
+*.sqlite
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local archives and logs
+Archivio/
+logs/
+*.log
+
+# System specific
+.DS_Store
+Thumbs.db
+*.lnk
