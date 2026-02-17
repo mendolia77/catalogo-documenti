@@ -27,19 +27,6 @@ class ModernCatalog:
         # Inizializza stile bootstrap
         self.style = tb.Style(theme="superhero")  # Temi: superhero, darkly, cyborg, solar
         
-        # Colori moderni (adattati al tema)
-        self.colors = {
-            'bg_dark': '#2b3e50',
-            'bg_medium': '#4e5d6c',
-            'bg_light': '#df691a',
-            'fg_text': '#ffffff',
-            'accent_blue': '#5bc0de',
-            'accent_hover': '#469cb6',
-            'sidebar_bg': '#2b3e50',
-            'success': '#5cb85c',
-            'warning': '#f0ad4e',
-            'error': '#d9534f'
-        }
 
         # Icone Unicode
         self.icons = {
@@ -219,7 +206,9 @@ class ModernCatalog:
         tb.Separator(sidebar, orient='horizontal').pack(fill='x', pady=10, padx=5)
 
         # Container per le categorie (scrollabile)
-        canvas = tk.Canvas(sidebar, bg=self.colors['sidebar_bg'],
+        # Usa il colore di sfondo del tema per il canvas
+        bg_color = self.style.lookup('TFrame', 'background')
+        canvas = tk.Canvas(sidebar, bg=bg_color,
                           highlightthickness=0, bd=0)
         scrollbar = tb.Scrollbar(sidebar, orient="vertical", command=canvas.yview)
         self.categories_frame = tb.Frame(canvas)
@@ -418,8 +407,11 @@ class ModernCatalog:
         self.details_container = tb.Frame(details_panel)
         self.details_container.pack(fill='both', expand=True, padx=15, pady=10)
 
-        self.details_text = tk.Text(self.details_container, bg=self.colors['bg_dark'],
-                                    fg=self.colors['fg_text'], font=('Segoe UI', 9),
+        # Usa colori del tema
+        bg_color = self.style.lookup('TFrame', 'background')
+        fg_color = self.style.lookup('TLabel', 'foreground')
+        self.details_text = tk.Text(self.details_container, bg=bg_color,
+                                    fg=fg_color, font=('Segoe UI', 9),
                                     relief='flat', wrap='word', state='disabled')
         self.details_text.pack(fill='both', expand=True)
 
@@ -447,7 +439,8 @@ class ModernCatalog:
     def on_search_focus_in(self, event):
         if self.search_entry.get() == "Cerca documenti...":
             self.search_entry.delete(0, 'end')
-            self.search_entry.config(fg=self.colors['fg_text'])
+            fg_color = self.style.lookup('TEntry', 'foreground')
+            self.search_entry.config(fg=fg_color)
 
     def on_search_focus_out(self, event):
         if self.search_entry.get() == "":
