@@ -7,6 +7,8 @@ Interfaccia stile Windows Explorer con design moderno
 
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
+import ttkbootstrap as tb
+from ttkbootstrap.constants import *
 import sqlite3
 import os
 import subprocess
@@ -21,19 +23,22 @@ class ModernCatalog:
         self.root = root
         self.root.title("📁 Catalogo Documenti - Modern UI")
         self.root.geometry("1400x800")
-
-        # Colori moderni
+        
+        # Inizializza stile bootstrap
+        self.style = tb.Style(theme="superhero")  # Temi: superhero, darkly, cyborg, solar
+        
+        # Colori moderni (adattati al tema)
         self.colors = {
-            'bg_dark': '#1e1e1e',
-            'bg_medium': '#2d2d2d',
-            'bg_light': '#3c3c3c',
+            'bg_dark': '#2b3e50',
+            'bg_medium': '#4e5d6c',
+            'bg_light': '#df691a',
             'fg_text': '#ffffff',
-            'accent_blue': '#0078d4',
-            'accent_hover': '#106ebe',
-            'sidebar_bg': '#252526',
-            'success': '#107c10',
-            'warning': '#ff8c00',
-            'error': '#e81123'
+            'accent_blue': '#5bc0de',
+            'accent_hover': '#469cb6',
+            'sidebar_bg': '#2b3e50',
+            'success': '#5cb85c',
+            'warning': '#f0ad4e',
+            'error': '#d9534f'
         }
 
         # Icone Unicode
@@ -126,63 +131,28 @@ class ModernCatalog:
         self.conn.commit()
 
     def setup_style(self):
-        """Configura lo stile moderno"""
-        style = ttk.Style()
-        style.theme_use('clam')
-
-        # Configura colori
-        self.root.configure(bg=self.colors['bg_dark'])
-
-        # Stile per i frame
-        style.configure('Sidebar.TFrame', background=self.colors['sidebar_bg'])
-        style.configure('Main.TFrame', background=self.colors['bg_dark'])
-        style.configure('Card.TFrame', background=self.colors['bg_medium'],
-                       relief='flat', borderwidth=0)
-
-        # Stile per le label
-        style.configure('Title.TLabel', background=self.colors['bg_dark'],
-                       foreground=self.colors['fg_text'], font=('Segoe UI', 16, 'bold'))
-        style.configure('Subtitle.TLabel', background=self.colors['bg_medium'],
-                       foreground=self.colors['fg_text'], font=('Segoe UI', 11))
-        style.configure('Sidebar.TLabel', background=self.colors['sidebar_bg'],
-                       foreground=self.colors['fg_text'], font=('Segoe UI', 10))
-
-        # Stile per i bottoni
-        style.configure('Accent.TButton',
-                       background=self.colors['accent_blue'],
-                       foreground='white',
-                       font=('Segoe UI', 10),
-                       borderwidth=0,
-                       focuscolor='none')
-
-        # Stile per Treeview
-        style.configure('Modern.Treeview',
-                       background=self.colors['bg_medium'],
-                       foreground=self.colors['fg_text'],
-                       fieldbackground=self.colors['bg_medium'],
-                       borderwidth=0,
-                       font=('Segoe UI', 10))
-        style.configure('Modern.Treeview.Heading',
-                       background=self.colors['bg_light'],
-                       foreground=self.colors['fg_text'],
-                       font=('Segoe UI', 10, 'bold'),
-                       borderwidth=0)
-        style.map('Modern.Treeview',
-                 background=[('selected', self.colors['accent_blue'])])
+        """Configura lo stile moderno con ttkbootstrap"""
+        # I colori e lo stile base sono già configurati da ttkbootstrap
+        # Possiamo personalizzare ulteriormente qui se necessario
+        
+        # Stile personalizzato per Treeview per integrarsi meglio
+        style = self.style
+        style.configure('Treeview', rowheight=30, font=('Segoe UI', 10))
+        style.configure('Treeview.Heading', font=('Segoe UI', 10, 'bold'))
 
     def create_ui(self):
         """Crea l'interfaccia principale stile Explorer"""
 
         # Container principale
-        main_container = tk.Frame(self.root, bg=self.colors['bg_dark'])
+        main_container = ttk.Frame(self.root, padding=10)
         main_container.pack(fill='both', expand=True)
 
         # BARRA SUPERIORE
         self.create_top_bar(main_container)
 
         # CONTENUTO PRINCIPALE (diviso in 3 pannelli)
-        content_frame = tk.Frame(main_container, bg=self.colors['bg_dark'])
-        content_frame.pack(fill='both', expand=True, padx=5, pady=5)
+        content_frame = ttk.Frame(main_container)
+        content_frame.pack(fill='both', expand=True, pady=10)
 
         # PANNELLO SINISTRO - Categorie (stile cartelle)
         self.create_sidebar(content_frame)
@@ -198,86 +168,62 @@ class ModernCatalog:
 
     def create_top_bar(self, parent):
         """Crea la barra superiore con ricerca"""
-        top_bar = tk.Frame(parent, bg=self.colors['bg_medium'], height=60)
-        top_bar.pack(fill='x', padx=5, pady=(5, 0))
-        top_bar.pack_propagate(False)
+        top_bar = tb.Frame(parent, padding=(10, 10))
+        top_bar.pack(fill='x')
 
         # Titolo
-        title_frame = tk.Frame(top_bar, bg=self.colors['bg_medium'])
-        title_frame.pack(side='left', padx=20, pady=10)
+        title_frame = tb.Frame(top_bar)
+        title_frame.pack(side='left', padx=(10, 20))
 
-        title = tk.Label(title_frame, text="📁 Catalogo Documenti",
-                        bg=self.colors['bg_medium'], fg=self.colors['fg_text'],
-                        font=('Segoe UI', 18, 'bold'))
+        title = tb.Label(title_frame, text="📁 Catalogo Documenti",
+                        font=('Segoe UI', 18, 'bold'), bootstyle="default")
         title.pack()
 
         # Barra di ricerca
-        search_frame = tk.Frame(top_bar, bg=self.colors['bg_medium'])
-        search_frame.pack(side='left', fill='x', expand=True, padx=20, pady=10)
+        search_frame = tb.Frame(top_bar)
+        search_frame.pack(side='left', fill='x', expand=True)
 
-        search_icon = tk.Label(search_frame, text=self.icons['search'],
-                              bg=self.colors['bg_medium'], fg=self.colors['fg_text'],
-                              font=('Segoe UI', 14))
-        search_icon.pack(side='left', padx=(0, 5))
-
-        self.search_entry = tk.Entry(search_frame, bg=self.colors['bg_light'],
-                                     fg=self.colors['fg_text'], font=('Segoe UI', 11),
-                                     relief='flat', insertbackground='white')
-        self.search_entry.pack(side='left', fill='x', expand=True, ipady=5)
+        self.search_entry = tb.Entry(search_frame, bootstyle="primary", font=('Segoe UI', 11))
+        self.search_entry.pack(side='left', fill='x', expand=True, padx=(0, 10))
         self.search_entry.insert(0, "Cerca documenti...")
         self.search_entry.bind('<FocusIn>', self.on_search_focus_in)
         self.search_entry.bind('<FocusOut>', self.on_search_focus_out)
         self.search_entry.bind('<Return>', lambda e: self.quick_search())
 
-        search_btn = tk.Button(search_frame, text="Cerca", bg=self.colors['accent_blue'],
-                              fg='white', font=('Segoe UI', 10, 'bold'),
-                              relief='flat', cursor='hand2', command=self.quick_search)
-        search_btn.pack(side='left', padx=(10, 0), ipadx=15, ipady=5)
+        search_btn = tb.Button(search_frame, text="Cerca", bootstyle="primary",
+                              cursor='hand2', command=self.quick_search)
+        search_btn.pack(side='left')
 
     def create_sidebar(self, parent):
         """Crea il pannello laterale con le categorie (stile cartelle)"""
-        sidebar = tk.Frame(parent, bg=self.colors['sidebar_bg'], width=250)
+        sidebar = tb.Frame(parent, width=250)
         sidebar.pack(side='left', fill='y', padx=(0, 5))
-        sidebar.pack_propagate(False)
-
+        
         # Header sidebar
-        header = tk.Frame(sidebar, bg=self.colors['sidebar_bg'])
+        header = tb.Frame(sidebar)
         header.pack(fill='x', padx=10, pady=10)
 
-        tk.Label(header, text="CARTELLE", bg=self.colors['sidebar_bg'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 11, 'bold')).pack(side='left', anchor='w')
+        tb.Label(header, text="CARTELLE", font=('Segoe UI', 11, 'bold')).pack(side='left', anchor='w')
 
         # Tasto rapido +
-        tk.Button(header, text=self.icons['add'], bg=self.colors['sidebar_bg'], fg=self.colors['fg_text'],
-                  font=('Segoe UI', 12), relief='flat', bd=0, cursor='hand2',
-                  command=self.add_category_dialog).pack(side='right')
+        tb.Button(header, text=self.icons['add'], bootstyle="link",
+                  cursor='hand2', command=self.add_category_dialog).pack(side='right')
 
         # Bottone "Tutti i documenti"
-        all_docs_btn = tk.Frame(sidebar, bg=self.colors['sidebar_bg'], cursor='hand2')
+        all_docs_btn = tb.Button(sidebar, text=f"{self.icons['home']}  Tutti i documenti",
+                                bootstyle="secondary-outline", cursor='hand2',
+                                command=self.show_all_documents)
         all_docs_btn.pack(fill='x', padx=5, pady=5)
-        all_docs_btn.bind('<Button-1>', lambda e: self.show_all_documents())
-
-        icon_label = tk.Label(all_docs_btn, text=self.icons['home'],
-                             bg=self.colors['sidebar_bg'], fg=self.colors['fg_text'],
-                             font=('Segoe UI', 14))
-        icon_label.pack(side='left', padx=(10, 5))
-        icon_label.bind('<Button-1>', lambda e: self.show_all_documents())
-
-        text_label = tk.Label(all_docs_btn, text="Tutti i documenti",
-                             bg=self.colors['sidebar_bg'], fg=self.colors['fg_text'],
-                             font=('Segoe UI', 10))
-        text_label.pack(side='left')
-        text_label.bind('<Button-1>', lambda e: self.show_all_documents())
 
         # Separatore
-        tk.Frame(sidebar, bg=self.colors['bg_light'], height=1).pack(fill='x', pady=10)
+        tb.Separator(sidebar, orient='horizontal').pack(fill='x', pady=10, padx=5)
 
         # Container per le categorie (scrollabile)
         canvas = tk.Canvas(sidebar, bg=self.colors['sidebar_bg'],
                           highlightthickness=0, bd=0)
-        scrollbar = ttk.Scrollbar(sidebar, orient="vertical", command=canvas.yview)
-        self.categories_frame = tk.Frame(canvas, bg=self.colors['sidebar_bg'])
-
+        scrollbar = tb.Scrollbar(sidebar, orient="vertical", command=canvas.yview)
+        self.categories_frame = tb.Frame(canvas)
+        
         self.categories_frame.bind(
             "<Configure>",
             lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
@@ -290,61 +236,53 @@ class ModernCatalog:
         scrollbar.pack(side="right", fill="y")
 
         # Bottoni azioni categorie
-        actions_frame = tk.Frame(sidebar, bg=self.colors['sidebar_bg'])
+        actions_frame = tb.Frame(sidebar)
         actions_frame.pack(fill='x', side='bottom', padx=10, pady=10)
 
-        add_cat_btn = tk.Button(actions_frame, text=f"{self.icons['add']} Nuova Cartella",
-                                bg=self.colors['accent_blue'], fg='white',
-                                font=('Segoe UI', 9, 'bold'), relief='flat',
-                                cursor='hand2', command=self.add_category_dialog)
+        add_cat_btn = tb.Button(actions_frame, text=f"{self.icons['add']} Nuova Cartella",
+                                bootstyle="primary", cursor='hand2', 
+                                command=self.add_category_dialog)
         add_cat_btn.pack(fill='x', pady=2)
 
-        edit_cat_btn = tk.Button(actions_frame, text=f"{self.icons['edit']} Modifica",
-                                bg=self.colors['bg_light'], fg='white',
-                                font=('Segoe UI', 9), relief='flat',
-                                cursor='hand2', command=self.edit_category_dialog)
+        edit_cat_btn = tb.Button(actions_frame, text=f"{self.icons['edit']} Modifica",
+                                bootstyle="secondary", cursor='hand2', 
+                                command=self.edit_category_dialog)
         edit_cat_btn.pack(fill='x', pady=2)
 
-        del_cat_btn = tk.Button(actions_frame, text=f"{self.icons['delete']} Elimina",
-                               bg=self.colors['error'], fg='white',
-                               font=('Segoe UI', 9), relief='flat',
-                               cursor='hand2', command=self.delete_category)
+        del_cat_btn = tb.Button(actions_frame, text=f"{self.icons['delete']} Elimina",
+                               bootstyle="danger", cursor='hand2', 
+                               command=self.delete_category)
         del_cat_btn.pack(fill='x', pady=2)
 
     def create_documents_panel(self, parent):
         """Crea il pannello centrale con i documenti"""
-        center_panel = tk.Frame(parent, bg=self.colors['bg_dark'])
+        center_panel = tb.Frame(parent)
         center_panel.pack(side='left', fill='both', expand=True, padx=5)
 
         # Header
-        header = tk.Frame(center_panel, bg=self.colors['bg_medium'], height=45)
+        header = tb.Frame(center_panel)
         header.pack(fill='x', pady=(0, 5))
-        header.pack_propagate(False)
 
-        self.docs_title = tk.Label(header, text="📄 Tutti i Documenti",
-                                   bg=self.colors['bg_medium'], fg=self.colors['fg_text'],
+        self.docs_title = tb.Label(header, text="📄 Tutti i Documenti",
                                    font=('Segoe UI', 13, 'bold'))
         self.docs_title.pack(side='left', padx=15, pady=10)
 
-        self.docs_count = tk.Label(header, text="0 documenti",
-                                   bg=self.colors['bg_medium'], fg='#888888',
+        self.docs_count = tb.Label(header, text="0 documenti", bootstyle="secondary",
                                    font=('Segoe UI', 9))
         self.docs_count.pack(side='left', pady=10)
 
         # Bottone refresh
-        refresh_btn = tk.Button(header, text=self.icons['refresh'],
-                               bg=self.colors['bg_medium'], fg=self.colors['fg_text'],
-                               font=('Segoe UI', 12), relief='flat', bd=0,
+        refresh_btn = tb.Button(header, text=self.icons['refresh'], bootstyle="link",
                                cursor='hand2', command=self.refresh_documents_view)
         refresh_btn.pack(side='right', padx=10)
 
         # Treeview documenti
-        tree_frame = tk.Frame(center_panel, bg=self.colors['bg_dark'])
+        tree_frame = tb.Frame(center_panel)
         tree_frame.pack(fill='both', expand=True)
 
         columns = ('icon', 'titolo', 'descrizione', 'categoria', 'data')
-        self.docs_tree = ttk.Treeview(tree_frame, columns=columns,
-                                      show='tree headings', style='Modern.Treeview',
+        self.docs_tree = tb.Treeview(tree_frame, columns=columns,
+                                      show='tree headings', bootstyle="primary",
                                       selectmode='browse')
 
         self.docs_tree.heading('#0', text='', anchor='w')
@@ -362,7 +300,7 @@ class ModernCatalog:
         self.docs_tree.column('data', width=150)
 
         # Scrollbar
-        scrollbar = ttk.Scrollbar(tree_frame, orient='vertical',
+        scrollbar = tb.Scrollbar(tree_frame, orient='vertical',
                                  command=self.docs_tree.yview)
         self.docs_tree.configure(yscrollcommand=scrollbar.set)
 
@@ -381,7 +319,7 @@ class ModernCatalog:
             self.docs_tree.selection_set(item)
             self.on_document_select()
             
-            menu = tk.Menu(self.root, tearoff=0, bg=self.colors['bg_light'], fg=self.colors['bg_dark'])
+            menu = tk.Menu(self.root, tearoff=0)
             menu.add_command(label="Apri", command=self.open_selected_document)
             menu.add_command(label="Apri percorso file", command=self.open_file_location)
             menu.add_separator()
@@ -416,96 +354,91 @@ class ModernCatalog:
 
     def create_details_panel(self, parent):
         """Crea il pannello destro con dettagli e azioni"""
-        details_panel = tk.Frame(parent, bg=self.colors['bg_medium'], width=300)
+        details_panel = tb.Frame(parent, width=300)
         details_panel.pack(side='right', fill='y', padx=(5, 0))
         details_panel.pack_propagate(False)
 
         # Header
-        header = tk.Frame(details_panel, bg=self.colors['bg_medium'])
+        header = tb.Frame(details_panel)
         header.pack(fill='x', padx=15, pady=15)
 
-        tk.Label(header, text="AZIONI RAPIDE", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 11, 'bold')).pack(anchor='w')
+        tb.Label(header, text="AZIONI RAPIDE", bootstyle="info",
+                font=('Segoe UI', 11, 'bold')).pack(anchor='w')
 
         # Bottoni azione
-        actions_container = tk.Frame(details_panel, bg=self.colors['bg_medium'])
+        actions_container = tb.Frame(details_panel)
         actions_container.pack(fill='x', padx=15, pady=10)
 
         # Nuova Cartella
-        new_folder_btn = tk.Button(actions_container,
-                           text=f"{self.icons['folder']} Nuova Cartella",
-                           bg=self.colors['accent_blue'], fg='white',
-                           font=('Segoe UI', 10, 'bold'), relief='flat',
-                           cursor='hand2', command=self.add_category_dialog)
-        new_folder_btn.pack(fill='x', pady=5, ipady=10)
+        tb.Button(actions_container,
+                  text=f"{self.icons['folder']} Nuova Cartella",
+                  bootstyle="info",
+                  cursor='hand2', 
+                  command=self.add_category_dialog).pack(fill='x', pady=5)
 
         # Aggiungi documento
-        add_btn = tk.Button(actions_container,
-                           text=f"{self.icons['add']} Aggiungi Documento",
-                           bg=self.colors['success'], fg='white',
-                           font=('Segoe UI', 10, 'bold'), relief='flat',
-                           cursor='hand2', command=self.add_document_dialog)
-        add_btn.pack(fill='x', pady=5, ipady=10)
+        tb.Button(actions_container,
+                  text=f"{self.icons['add']} Aggiungi Documento",
+                  bootstyle="success",
+                  cursor='hand2', 
+                  command=self.add_document_dialog).pack(fill='x', pady=5)
 
         # Apri documento
-        open_btn = tk.Button(actions_container,
-                            text=f"{self.icons['document']} Apri Documento",
-                            bg=self.colors['accent_blue'], fg='white',
-                            font=('Segoe UI', 10, 'bold'), relief='flat',
-                            cursor='hand2', command=self.open_selected_document)
-        open_btn.pack(fill='x', pady=5, ipady=10)
+        tb.Button(actions_container,
+                  text=f"{self.icons['document']} Apri Documento",
+                  bootstyle="primary",
+                  cursor='hand2', 
+                  command=self.open_selected_document).pack(fill='x', pady=5)
 
         # Modifica
-        edit_btn = tk.Button(actions_container,
-                            text=f"{self.icons['edit']} Modifica",
-                            bg=self.colors['bg_light'], fg='white',
-                            font=('Segoe UI', 10), relief='flat',
-                            cursor='hand2', command=self.edit_document_dialog)
-        edit_btn.pack(fill='x', pady=5, ipady=8)
+        tb.Button(actions_container,
+                  text=f"{self.icons['edit']} Modifica",
+                  bootstyle="warning",
+                  cursor='hand2', 
+                  command=self.edit_document_dialog).pack(fill='x', pady=5)
 
         # Elimina
-        delete_btn = tk.Button(actions_container,
-                              text=f"{self.icons['delete']} Elimina",
-                              bg=self.colors['error'], fg='white',
-                              font=('Segoe UI', 10), relief='flat',
-                              cursor='hand2', command=self.delete_document)
-        delete_btn.pack(fill='x', pady=5, ipady=8)
+        tb.Button(actions_container,
+                  text=f"{self.icons['delete']} Elimina",
+                  bootstyle="danger",
+                  cursor='hand2', 
+                  command=self.delete_document).pack(fill='x', pady=5)
 
         # Separatore
-        tk.Frame(details_panel, bg=self.colors['bg_light'], height=1).pack(fill='x', pady=20)
+        tb.Separator(details_panel, orient='horizontal').pack(fill='x', pady=20, padx=15)
 
         # Dettagli documento selezionato
-        details_header = tk.Frame(details_panel, bg=self.colors['bg_medium'])
+        details_header = tb.Frame(details_panel)
         details_header.pack(fill='x', padx=15, pady=(10, 5))
 
-        tk.Label(details_header, text="DETTAGLI", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 11, 'bold')).pack(anchor='w')
+        tb.Label(details_header, text="DETTAGLI", bootstyle="info",
+                font=('Segoe UI', 11, 'bold')).pack(anchor='w')
 
         # Container per i dettagli
-        self.details_container = tk.Frame(details_panel, bg=self.colors['bg_medium'])
+        self.details_container = tb.Frame(details_panel)
         self.details_container.pack(fill='both', expand=True, padx=15, pady=10)
 
-        self.details_text = tk.Text(self.details_container, bg=self.colors['bg_light'],
+        self.details_text = tk.Text(self.details_container, bg=self.colors['bg_dark'],
                                     fg=self.colors['fg_text'], font=('Segoe UI', 9),
                                     relief='flat', wrap='word', state='disabled')
         self.details_text.pack(fill='both', expand=True)
 
     def create_status_bar(self, parent):
         """Crea la barra di stato"""
-        status_bar = tk.Frame(parent, bg=self.colors['bg_light'], height=30)
+        status_bar = tb.Frame(parent, height=30, bootstyle="secondary")
         status_bar.pack(fill='x', side='bottom', padx=5, pady=5)
         status_bar.pack_propagate(False)
 
-        self.status_label = tk.Label(status_bar, text="Pronto",
-                                     bg=self.colors['bg_light'], fg=self.colors['fg_text'],
+        self.status_label = tb.Label(status_bar, text="Pronto",
+                                     bootstyle="inverse-secondary",
                                      font=('Segoe UI', 9))
-        self.status_label.pack(side='left', padx=10)
+        self.status_label.pack(side='left', padx=10, pady=5)
 
         # Info database
-        self.db_info_label = tk.Label(status_bar, text="",
-                                      bg=self.colors['bg_light'], fg='#888888',
+        self.db_info_label = tb.Label(status_bar, text="",
+                                      bootstyle="inverse-secondary",
                                       font=('Segoe UI', 8))
-        self.db_info_label.pack(side='right', padx=10)
+        self.db_info_label.pack(side='right', padx=10, pady=5)
 
         self.update_status()
 
@@ -651,82 +584,77 @@ class ModernCatalog:
             cat_id, nome, icona, colore, doc_count = cat
 
             # Frame categoria
-            cat_frame = tk.Frame(self.categories_frame, bg=self.colors['sidebar_bg'],
-                                cursor='hand2')
+            cat_frame = tb.Frame(self.categories_frame, cursor='hand2')
             cat_frame.pack(fill='x', padx=5, pady=2)
             cat_frame.bind('<Button-1>',
                           lambda e, cid=cat_id, cn=nome, ci=icona:
                           self.on_category_click(cid, cn, ci))
 
             # Icona
-            icon_label = tk.Label(cat_frame, text=icona if icona else self.icons['folder'],
-                                 bg=self.colors['sidebar_bg'], fg=colore if colore else self.colors['fg_text'],
+            icon_label = tb.Label(cat_frame, text=icona if icona else self.icons['folder'],
                                  font=('Segoe UI', 14))
+            if colore:
+                icon_label.configure(foreground=colore)
+            
             icon_label.pack(side='left', padx=(10, 5))
             icon_label.bind('<Button-1>',
                            lambda e, cid=cat_id, cn=nome, ci=icona:
                            self.on_category_click(cid, cn, ci))
 
             # Nome e conteggio
-            text_frame = tk.Frame(cat_frame, bg=self.colors['sidebar_bg'])
+            text_frame = tb.Frame(cat_frame)
             text_frame.pack(side='left', fill='x', expand=True)
             text_frame.bind('<Button-1>',
                            lambda e, cid=cat_id, cn=nome, ci=icona:
                            self.on_category_click(cid, cn, ci))
 
-            name_label = tk.Label(text_frame, text=nome,
-                                 bg=self.colors['sidebar_bg'], fg=self.colors['fg_text'],
-                                 font=('Segoe UI', 10), anchor='w')
-            name_label.pack(fill='x')
+            name_label = tb.Label(text_frame, text=nome,
+                                 font=('Segoe UI', 10))
+            name_label.pack(fill='x', anchor='w')
             name_label.bind('<Button-1>',
                            lambda e, cid=cat_id, cn=nome, ci=icona:
                            self.on_category_click(cid, cn, ci))
 
-            count_label = tk.Label(text_frame, text=f"{doc_count} documenti",
-                                  bg=self.colors['sidebar_bg'], fg='#888888',
-                                  font=('Segoe UI', 8), anchor='w')
-            count_label.pack(fill='x')
+            count_label = tb.Label(text_frame, text=f"{doc_count} documenti",
+                                  bootstyle="secondary",
+                                  font=('Segoe UI', 8))
+            count_label.pack(fill='x', anchor='w')
             count_label.bind('<Button-1>',
                             lambda e, cid=cat_id, cn=nome, ci=icona:
                             self.on_category_click(cid, cn, ci))
 
     def add_category_dialog(self):
         """Dialog per aggiungere cartella"""
-        dialog = tk.Toplevel(self.root)
+        dialog = tb.Toplevel(self.root)
         dialog.title("Nuova Cartella")
         dialog.geometry("450x450")
-        dialog.configure(bg=self.colors['bg_medium'])
-        dialog.transient(self.root)
         dialog.grab_set()
 
         # Nome
-        tk.Label(dialog, text="Nome Cartella:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(20, 5), anchor='w')
-        nome_entry = tk.Entry(dialog, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                             font=('Segoe UI', 11), relief='flat')
+        tb.Label(dialog, text="Nome Cartella:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(20, 5), anchor='w')
+        nome_entry = tb.Entry(dialog, font=('Segoe UI', 11))
         nome_entry.pack(padx=20, fill='x', ipady=5)
         nome_entry.focus()
 
         # Descrizione
-        tk.Label(dialog, text="Descrizione:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
-        desc_text = tk.Text(dialog, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                           font=('Segoe UI', 10), relief='flat', height=3)
+        tb.Label(dialog, text="Descrizione:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
+        desc_text = tk.Text(dialog, height=3, font=('Segoe UI', 10),
+                            bg='#2b3e50', fg='white', relief='flat')
         desc_text.pack(padx=20, fill='x')
 
         # Checkbox per creare cartella fisica
         create_folder_var = tk.BooleanVar(value=True)
-        chk_frame = tk.Frame(dialog, bg=self.colors['bg_medium'])
+        chk_frame = tb.Frame(dialog)
         chk_frame.pack(padx=20, pady=(15, 5), fill='x')
         
-        tk.Checkbutton(chk_frame, text="Crea cartella fisica per archivio", variable=create_folder_var,
-                       bg=self.colors['bg_medium'], fg=self.colors['fg_text'],
-                       selectcolor=self.colors['bg_dark'], activebackground=self.colors['bg_medium'],
-                       activeforeground=self.colors['fg_text'], font=('Segoe UI', 10)).pack(side='left')
+        tb.Checkbutton(chk_frame, text="Crea cartella fisica per archivio", 
+                       variable=create_folder_var, bootstyle="round-toggle").pack(side='left')
 
         # Info path
-        path_label = tk.Label(dialog, text="Percorso: Archivio/...", 
-                             bg=self.colors['bg_medium'], fg='#888888',
+        path_label = tb.Label(dialog, text="Percorso: Archivio/...", 
+                             bootstyle="secondary",
                              font=('Segoe UI', 8, 'italic'))
         path_label.pack(padx=20, anchor='w')
 
@@ -742,8 +670,8 @@ class ModernCatalog:
         create_folder_var.trace('w', lambda *args: update_path_preview())
 
         # Bottoni
-        btn_frame = tk.Frame(dialog, bg=self.colors['bg_medium'])
-        btn_frame.pack(pady=20, side='bottom')
+        btn_frame = tb.Frame(dialog)
+        btn_frame.pack(pady=20, side='bottom', fill='x', padx=20)
 
         def save(event=None):
             nome = nome_entry.get().strip()
@@ -797,13 +725,11 @@ class ModernCatalog:
         # Bind tasto Invio
         dialog.bind('<Return>', save)
 
-        tk.Button(btn_frame, text="Salva", bg=self.colors['success'], fg='white',
-                 font=('Segoe UI', 10, 'bold'), relief='flat', cursor='hand2',
-                 command=save).pack(side='left', padx=5, ipadx=20, ipady=5)
-
-        tk.Button(btn_frame, text="Annulla", bg=self.colors['bg_light'], fg='white',
-                 font=('Segoe UI', 10), relief='flat', cursor='hand2',
-                 command=dialog.destroy).pack(side='left', padx=5, ipadx=20, ipady=5)
+        tb.Button(btn_frame, text="Annulla", bootstyle="secondary",
+                  command=dialog.destroy).pack(side='left', expand=True, fill='x', padx=(0, 5))
+        
+        tb.Button(btn_frame, text="Salva", bootstyle="success",
+                  command=save).pack(side='right', expand=True, fill='x', padx=(5, 0))
 
     def edit_category_dialog(self):
         """Dialog per modificare cartella"""
@@ -818,33 +744,30 @@ class ModernCatalog:
         if not cat_data:
             return
 
-        dialog = tk.Toplevel(self.root)
+        dialog = tb.Toplevel(self.root)
         dialog.title("Modifica Cartella")
         dialog.geometry("400x350")
-        dialog.configure(bg=self.colors['bg_medium'])
-        dialog.transient(self.root)
         dialog.grab_set()
 
         # Nome
-        tk.Label(dialog, text="Nome Cartella:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(20, 5), anchor='w')
-        nome_entry = tk.Entry(dialog, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                             font=('Segoe UI', 11), relief='flat')
+        tb.Label(dialog, text="Nome Cartella:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(20, 5), anchor='w')
+        nome_entry = tb.Entry(dialog, font=('Segoe UI', 11))
         nome_entry.pack(padx=20, fill='x', ipady=5)
         nome_entry.insert(0, cat_data[0])
         nome_entry.focus()
 
         # Descrizione
-        tk.Label(dialog, text="Descrizione:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
-        desc_text = tk.Text(dialog, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                           font=('Segoe UI', 10), relief='flat', height=3)
+        tb.Label(dialog, text="Descrizione:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
+        desc_text = tk.Text(dialog, height=3, font=('Segoe UI', 10),
+                            bg='#2b3e50', fg='white', relief='flat')
         desc_text.pack(padx=20, fill='x')
         desc_text.insert("1.0", cat_data[1] if cat_data[1] else "")
 
         # Bottoni
-        btn_frame = tk.Frame(dialog, bg=self.colors['bg_medium'])
-        btn_frame.pack(pady=20, side='bottom')
+        btn_frame = tb.Frame(dialog)
+        btn_frame.pack(pady=20, side='bottom', fill='x', padx=20)
 
         def save(event=None):
             nome = nome_entry.get().strip()
@@ -870,13 +793,11 @@ class ModernCatalog:
         # Bind tasto Invio
         dialog.bind('<Return>', save)
 
-        tk.Button(btn_frame, text="Salva", bg=self.colors['success'], fg='white',
-                 font=('Segoe UI', 10, 'bold'), relief='flat', cursor='hand2',
-                 command=save).pack(side='left', padx=5, ipadx=20, ipady=5)
-
-        tk.Button(btn_frame, text="Annulla", bg=self.colors['bg_light'], fg='white',
-                 font=('Segoe UI', 10), relief='flat', cursor='hand2',
-                 command=dialog.destroy).pack(side='left', padx=5, ipadx=20, ipady=5)
+        tb.Button(btn_frame, text="Annulla", bootstyle="secondary",
+                  command=dialog.destroy).pack(side='left', expand=True, fill='x', padx=(0, 5))
+        
+        tb.Button(btn_frame, text="Salva", bootstyle="success",
+                  command=save).pack(side='right', expand=True, fill='x', padx=(5, 0))
 
     def delete_category(self):
         """Elimina cartella selezionata"""
@@ -975,37 +896,33 @@ class ModernCatalog:
 
     def add_document_dialog(self):
         """Dialog per aggiungere documento"""
-        dialog = tk.Toplevel(self.root)
+        dialog = tb.Toplevel(self.root)
         dialog.title("Nuovo Documento")
         dialog.geometry("550x550")
-        dialog.configure(bg=self.colors['bg_medium'])
-        dialog.transient(self.root)
         dialog.grab_set()
 
         # Titolo
-        tk.Label(dialog, text="Titolo Documento:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(20, 5), anchor='w')
-        titolo_entry = tk.Entry(dialog, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                               font=('Segoe UI', 11), relief='flat')
+        tb.Label(dialog, text="Titolo Documento:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(20, 5), anchor='w')
+        titolo_entry = tb.Entry(dialog, font=('Segoe UI', 11))
         titolo_entry.pack(padx=20, fill='x', ipady=5)
         titolo_entry.focus()
 
         # Descrizione
-        tk.Label(dialog, text="Descrizione:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
-        desc_text = tk.Text(dialog, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                           font=('Segoe UI', 10), relief='flat', height=3)
+        tb.Label(dialog, text="Descrizione:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
+        desc_text = tk.Text(dialog, height=3, font=('Segoe UI', 10),
+                            bg='#2b3e50', fg='white', relief='flat')
         desc_text.pack(padx=20, fill='x')
 
         # File
-        tk.Label(dialog, text="File:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
+        tb.Label(dialog, text="File:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
 
-        file_frame = tk.Frame(dialog, bg=self.colors['bg_medium'])
+        file_frame = tb.Frame(dialog)
         file_frame.pack(padx=20, fill='x')
 
-        file_entry = tk.Entry(file_frame, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                             font=('Segoe UI', 10), relief='flat')
+        file_entry = tb.Entry(file_frame, font=('Segoe UI', 10))
         file_entry.pack(side='left', fill='x', expand=True, ipady=5)
 
         def browse():
@@ -1017,30 +934,26 @@ class ModernCatalog:
                 if not titolo_entry.get().strip():
                      titolo_entry.insert(0, os.path.splitext(os.path.basename(filename))[0])
 
-        tk.Button(file_frame, text="Sfoglia...", bg=self.colors['accent_blue'], fg='white',
-                 font=('Segoe UI', 9), relief='flat', cursor='hand2',
-                 command=browse).pack(side='left', padx=(10, 0), ipadx=10, ipady=5)
+        tb.Button(file_frame, text="Sfoglia...", bootstyle="info",
+                 command=browse).pack(side='left', padx=(10, 0))
 
         # Cartella
-        tk.Label(dialog, text="Cartella:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
+        tb.Label(dialog, text="Cartella:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
 
         self.cursor.execute("SELECT id, nome FROM categorie ORDER BY nome")
         categories = self.cursor.fetchall()
         cat_names = ['Nessuna'] + [cat[1] for cat in categories]
 
         cat_var = tk.StringVar(value=cat_names[0])
-        cat_combo = ttk.Combobox(dialog, textvariable=cat_var, values=cat_names,
+        cat_combo = tb.Combobox(dialog, textvariable=cat_var, values=cat_names,
                                 state='readonly', font=('Segoe UI', 10))
         cat_combo.pack(padx=20, fill='x', ipady=3)
 
         # Checkbox per copiare file
         copy_file_var = tk.BooleanVar(value=False)
-        copy_chk = tk.Checkbutton(dialog, text="Copia file nella cartella di archivio", 
-                                 variable=copy_file_var, state='disabled',
-                                 bg=self.colors['bg_medium'], fg=self.colors['fg_text'],
-                                 selectcolor=self.colors['bg_dark'], activebackground=self.colors['bg_medium'],
-                                 activeforeground=self.colors['fg_text'], font=('Segoe UI', 10))
+        copy_chk = tb.Checkbutton(dialog, text="Copia file nella cartella di archivio", 
+                                 variable=copy_file_var, state='disabled', bootstyle="round-toggle")
         copy_chk.pack(padx=20, pady=(15, 5), anchor='w')
 
         def on_cat_change(event):
@@ -1058,8 +971,8 @@ class ModernCatalog:
         cat_combo.bind('<<ComboboxSelected>>', on_cat_change)
 
         # Bottoni
-        btn_frame = tk.Frame(dialog, bg=self.colors['bg_medium'])
-        btn_frame.pack(pady=20)
+        btn_frame = tb.Frame(dialog)
+        btn_frame.pack(pady=20, fill='x', padx=20)
 
         def save():
             titolo = titolo_entry.get().strip()
@@ -1124,13 +1037,11 @@ class ModernCatalog:
             except Exception as e:
                 messagebox.showerror("Errore", f"Errore durante l'aggiunta: {str(e)}")
 
-        tk.Button(btn_frame, text="Aggiungi", bg=self.colors['success'], fg='white',
-                 font=('Segoe UI', 10, 'bold'), relief='flat', cursor='hand2',
-                 command=save).pack(side='left', padx=5, ipadx=20, ipady=5)
+        tb.Button(btn_frame, text="Annulla", bootstyle="secondary",
+                  command=dialog.destroy).pack(side='left', expand=True, fill='x', padx=(0, 5))
 
-        tk.Button(btn_frame, text="Annulla", bg=self.colors['bg_light'], fg='white',
-                 font=('Segoe UI', 10), relief='flat', cursor='hand2',
-                 command=dialog.destroy).pack(side='left', padx=5, ipadx=20, ipady=5)
+        tb.Button(btn_frame, text="Aggiungi", bootstyle="success",
+                  command=save).pack(side='right', expand=True, fill='x', padx=(5, 0))
 
     def edit_document_dialog(self):
         """Dialog per modificare documento"""
@@ -1151,38 +1062,34 @@ class ModernCatalog:
         if not doc_data:
             return
 
-        dialog = tk.Toplevel(self.root)
+        dialog = tb.Toplevel(self.root)
         dialog.title("Modifica Documento")
         dialog.geometry("550x550")
-        dialog.configure(bg=self.colors['bg_medium'])
-        dialog.transient(self.root)
         dialog.grab_set()
 
         # Titolo
-        tk.Label(dialog, text="Titolo Documento:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(20, 5), anchor='w')
-        titolo_entry = tk.Entry(dialog, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                               font=('Segoe UI', 11), relief='flat')
+        tb.Label(dialog, text="Titolo Documento:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(20, 5), anchor='w')
+        titolo_entry = tb.Entry(dialog, font=('Segoe UI', 11))
         titolo_entry.pack(padx=20, fill='x', ipady=5)
         titolo_entry.insert(0, doc_data[0])
 
         # Descrizione
-        tk.Label(dialog, text="Descrizione:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
-        desc_text = tk.Text(dialog, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                           font=('Segoe UI', 10), relief='flat', height=3)
+        tb.Label(dialog, text="Descrizione:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
+        desc_text = tk.Text(dialog, height=3, font=('Segoe UI', 10),
+                            bg='#2b3e50', fg='white', relief='flat')
         desc_text.pack(padx=20, fill='x')
         desc_text.insert("1.0", doc_data[1] if doc_data[1] else "")
 
         # File
-        tk.Label(dialog, text="File:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
+        tb.Label(dialog, text="File:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
 
-        file_frame = tk.Frame(dialog, bg=self.colors['bg_medium'])
+        file_frame = tb.Frame(dialog)
         file_frame.pack(padx=20, fill='x')
 
-        file_entry = tk.Entry(file_frame, bg=self.colors['bg_light'], fg=self.colors['fg_text'],
-                             font=('Segoe UI', 10), relief='flat')
+        file_entry = tb.Entry(file_frame, font=('Segoe UI', 10))
         file_entry.pack(side='left', fill='x', expand=True, ipady=5)
         file_entry.insert(0, doc_data[2])
 
@@ -1192,13 +1099,12 @@ class ModernCatalog:
                 file_entry.delete(0, 'end')
                 file_entry.insert(0, filename)
 
-        tk.Button(file_frame, text="Sfoglia...", bg=self.colors['accent_blue'], fg='white',
-                 font=('Segoe UI', 9), relief='flat', cursor='hand2',
-                 command=browse).pack(side='left', padx=(10, 0), ipadx=10, ipady=5)
+        tb.Button(file_frame, text="Sfoglia...", bootstyle="info",
+                 command=browse).pack(side='left', padx=(10, 0))
 
         # Cartella
-        tk.Label(dialog, text="Cartella:", bg=self.colors['bg_medium'],
-                fg=self.colors['fg_text'], font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
+        tb.Label(dialog, text="Cartella:", 
+                font=('Segoe UI', 10)).pack(padx=20, pady=(15, 5), anchor='w')
 
         self.cursor.execute("SELECT id, nome FROM categorie ORDER BY nome")
         categories = self.cursor.fetchall()
@@ -1213,13 +1119,13 @@ class ModernCatalog:
                     break
 
         cat_var = tk.StringVar(value=current_cat_name)
-        cat_combo = ttk.Combobox(dialog, textvariable=cat_var, values=cat_names,
+        cat_combo = tb.Combobox(dialog, textvariable=cat_var, values=cat_names,
                                 state='readonly', font=('Segoe UI', 10))
         cat_combo.pack(padx=20, fill='x', ipady=3)
 
         # Bottoni
-        btn_frame = tk.Frame(dialog, bg=self.colors['bg_medium'])
-        btn_frame.pack(pady=20)
+        btn_frame = tb.Frame(dialog)
+        btn_frame.pack(pady=20, fill='x', padx=20)
 
         def save():
             titolo = titolo_entry.get().strip()
@@ -1255,13 +1161,11 @@ class ModernCatalog:
             except Exception as e:
                 messagebox.showerror("Errore", f"Errore durante la modifica: {str(e)}")
 
-        tk.Button(btn_frame, text="Salva Modifiche", bg=self.colors['success'], fg='white',
-                 font=('Segoe UI', 10, 'bold'), relief='flat', cursor='hand2',
-                 command=save).pack(side='left', padx=5, ipadx=20, ipady=5)
+        tb.Button(btn_frame, text="Annulla", bootstyle="secondary",
+                  command=dialog.destroy).pack(side='left', expand=True, fill='x', padx=(0, 5))
 
-        tk.Button(btn_frame, text="Annulla", bg=self.colors['bg_light'], fg='white',
-                 font=('Segoe UI', 10), relief='flat', cursor='hand2',
-                 command=dialog.destroy).pack(side='left', padx=5, ipadx=20, ipady=5)
+        tb.Button(btn_frame, text="Salva Modifiche", bootstyle="success",
+                  command=save).pack(side='right', expand=True, fill='x', padx=(5, 0))
 
     def delete_document(self):
         """Elimina documento selezionato"""
@@ -1349,7 +1253,8 @@ class ModernCatalog:
 
 
 def main():
-    root = tk.Tk()
+    # Usa tb.Window invece di tk.Tk per una migliore integrazione del tema
+    root = tb.Window(themename="superhero")
     app = ModernCatalog(root)
     root.mainloop()
 
